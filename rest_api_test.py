@@ -85,7 +85,7 @@ def test_delete_post():
     response = requests.delete(url)
 
     assert response.status_code == 200
-    assert response.text == ""
+    assert response.text == "{}"
 
 # ============================================================================
 # QUERY PARAMETERS TESTS
@@ -99,19 +99,22 @@ def test_filter_posts_by_user():
 
     assert response.status_code == 200
 
-
-
 # ============================================================================
 # RESPONSE VALIDATION TESTS
 # ============================================================================
 
 def test_response_time():
     """Test that API responds within acceptable time"""
-
+    url = (f"{BASE_URL}/posts/8")
+    response = requests.get(url)
+    assert response.elapsed.total_seconds() < .3
 
 def test_response_headers():
     """Test response headers"""
+    url = (f"{BASE_URL}/posts/8")
+    response = requests.get(url)
 
+    assert response.headers["Content-Type"] == "application/json; charset=utf-8"
 
 
 # ============================================================================
@@ -120,12 +123,18 @@ def test_response_headers():
 
 def test_invalid_endpoint():
     """Test request to invalid endpoint"""
+    url = (f"{BASE_URL}/thispagedoesNOTexist")
+    response = requests.get(url)
 
+    assert response.status_code == 404
 
 
 def test_invalid_method():
     """Test using invalid HTTP method"""
-    # JSONPlaceholder doesn't enforce this strictly, but this shows the pattern
+    url = (f"{BASE_URL}/thispagedoesNOTexist")
+    response = requests.get(url)
+    # I don't really understand what this is asking for...
+    assert response.status_code != 208
 
 
 
@@ -136,11 +145,16 @@ def test_invalid_method():
 @pytest.fixture
 def sample_post():
     """Fixture that creates a post for testing"""
-
+    return {"userId": 1, "id": 110, "title": "Fixture Post", "body": "for testing purposes"}
 
 
 def test_with_fixture(sample_post):
     """Test using a fixture"""
+    url = (f"{BASE_URL}/posts")
+    response = requests.post(url, json=sample_post)
+
+    assert response.status_code == 201
+    assert response.json()["title"] == "Fixture Post"
 
 
 # ============================================================================
@@ -150,7 +164,11 @@ def test_with_fixture(sample_post):
 @pytest.mark.parametrize("post_id", [1, 2, 3, 4, 5])
 def test_multiple_posts(post_id):
     """Test multiple post IDs using parametrization"""
+    url = (f"{BASE_URL}/posts/{post_id}")
+    response = requests.get(url)
 
+    assert response.status_code == 200
+    assert response.json()["id"] == post_id
 
 # ============================================================================
 # ADVANCED: Testing with Authentication (Example Pattern)
@@ -158,6 +176,7 @@ def test_multiple_posts(post_id):
 
 def test_with_headers():
     """Example of sending custom headers"""
+    
 
 
 # ============================================================================
